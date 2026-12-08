@@ -84,5 +84,3 @@ emplacements sont marqués « à compléter » :
    navigation mobile, liens tel/WhatsApp/e-mail.
 # Dovsoftech
 # Dovsoftech
-# Dovsoftech
-# Dovsoftech
