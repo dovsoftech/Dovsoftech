@@ -1,0 +1,102 @@
+import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
+
+const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function str(value: unknown, max = 2000): string {
+  return typeof value === "string" ? value.slice(0, max).trim() : "";
+}
+
+export async function POST(request: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+  }
+
+  const nom = str(body.nom, 100);
+  const tel = str(body.tel, 30);
+  const email = str(body.email, 200);
+  const service = str(body.service, 120);
+  const message = str(body.message, 5000);
+  const honeypot = str(body.website, 100);
+  const elapsed = Number(body.elapsed) || 0;
+
+  // Anti-spam : champ caché rempli (robot) ou formulaire soumis trop vite (< 3 s).
+  if (honeypot.length > 0) {
+    // Réponse discrète : ne pas révéler la détection.
+    return NextResponse.json({ ok: true });
+  }
+  if (elapsed < 3000) {
+    return NextResponse.json(
+      { error: "Formulaire soumis trop rapidement. Patientez un instant et réessayez." },
+      { status: 400 }
+    );
+  }
+
+  // Validation serveur
+  if (nom.length < 2 || !emailRe.test(email) || message.length < 10) {
+    return NextResponse.json(
+      { error: "Merci de vérifier les champs : nom, e-mail et message." },
+      { status: 400 }
+    );
+  }
+
+  const host = process.env.SMTP_HOST;
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+
+  if (!host || !user || !pass) {
+    console.error(
+      "[contact] Variables SMTP manquantes (SMTP_HOST, SMTP_USER, SMTP_PASS)."
+    );
+    return NextResponse.json(
+      {
+        error:
+          "L'envoi d'e-mails n'est pas configuré sur le serveur. Contactez-nous directement par WhatsApp ou téléphone.",
+      },
+      { status: 500 }
+    );
+  }
+
+  const port = Number(process.env.SMTP_PORT ?? 465);
+  const from =
+    process.env.SMTP_FROM ?? `Site DovSofTech <${user}>`;
+  const to = process.env.CONTACT_TO ?? "dovsoftech@gmail.com";
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: process.env.SMTP_SECURE !== "false" && port === 465,
+    auth: { user, pass },
+  });
+
+  try {
+    await transporter.sendMail({
+      from,
+      to,
+      replyTo: email,
+      subject: `Nouveau message — ${service || "Contact"} — ${nom}`,
+      text: [
+        `Nom : ${nom}`,
+        `Téléphone : ${tel || "non renseigné"}`,
+        `E-mail : ${email}`,
+        `Service : ${service || "non précisé"}`,
+        "",
+        "Message :",
+        message,
+      ].join("\n"),
+    });
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("[contact] Échec d'envoi SMTP :", err);
+    return NextResponse.json(
+      {
+        error:
+          "L'envoi a échoué côté serveur. Réessayez ou contactez-nous par WhatsApp.",
+      },
+      { status: 502 }
+    );
+  }
+}

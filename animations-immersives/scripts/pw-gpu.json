@@ -1,0 +1,11 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "launchOptions": {
+      "headless": false,
+      "channel": "chrome",
+      "args": ["--ignore-gpu-blocklist", "--enable-gpu", "--use-angle=vulkan"]
+    },
+    "contextOptions": { "viewport": { "width": 1440, "height": 900 } }
+  }
+}

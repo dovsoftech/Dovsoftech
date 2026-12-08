@@ -1,0 +1,87 @@
+import type { Metadata, Viewport } from "next";
+import { Inter, Sora } from "next/font/google";
+import "./globals.css";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import WhatsAppButton from "@/components/WhatsAppButton";
+import { site } from "@/lib/site";
+
+const sora = Sora({
+  subsets: ["latin"],
+  variable: "--font-sora",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: {
+    default: "DovSofTech — Entreprise informatique à Yaoundé",
+    template: "%s | DovSofTech",
+  },
+  description: site.description,
+  keywords: [
+    "informatique Yaoundé",
+    "développement web Cameroun",
+    "maintenance informatique Yaoundé",
+    "vidéosurveillance Cameroun",
+    "réseaux informatiques",
+    "DovSofTech",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: site.name,
+    title: "DovSofTech — Entreprise informatique à Yaoundé",
+    description: site.description,
+    images: [{ url: "/logo.png", width: 2000, height: 2000, alt: site.name }],
+  },
+  icons: { icon: "/icon.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B2545" },
+  ],
+};
+
+const themeScript = `
+(function () {
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+    }
+  } catch (e) {}
+})();
+`;
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className={`${sora.variable} ${inter.variable} font-sans`}>
+        <a
+          href="#contenu"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-white"
+        >
+          Aller au contenu
+        </a>
+        <Header />
+        <main id="contenu">{children}</main>
+        <Footer />
+        <WhatsAppButton />
+      </body>
+    </html>
+  );
+}

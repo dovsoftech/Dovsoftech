@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  @apply bg-white text-night antialiased dark:bg-night-dark dark:text-slate-200;
+}
+
+::selection {
+  @apply bg-primary/20 text-primary-dark dark:text-primary-light;
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-heading text-sm font-semibold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-dark hover:shadow-card-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-y-0;
+  }
+
+  .btn-whatsapp {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-3 font-heading text-sm font-semibold text-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1ebe5b] hover:shadow-card-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] active:translate-y-0;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-primary px-6 py-3 font-heading text-sm font-semibold text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-y-0 dark:border-primary-light dark:text-primary-light dark:hover:bg-primary-light dark:hover:text-night;
+  }
+
+  .card {
+    @apply rounded-2xl border border-slate-200/70 bg-white shadow-card dark:border-white/10 dark:bg-white/5 dark:shadow-card-dark;
+  }
+}
+
+/* ===== Système immersif : panneaux de scène ===== */
+
+.scene-panel {
+  --k: 1;
+  --dx: -28px;
+  max-width: 34rem;
+  padding: 1.6rem 1.9rem 1.9rem;
+  border-radius: 3px;
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    rgb(11 37 69 / 0.72),
+    rgb(11 37 69 / 0.45)
+  );
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: 0 30px 80px -30px rgb(0 20 40 / 0.55);
+  border-left: 2px solid var(--accent, #4ade9a);
+  clip-path: inset(
+    0 calc((1 - var(--k, 1)) * 100%) 0 0
+  );
+}
+
+.scene-panel[data-side="right"] {
+  margin-left: auto;
+  border-left: none;
+  border-right: 2px solid var(--accent, #4ade9a);
+  --dx: 28px;
+}
+
+.scene-panel > * {
+  opacity: calc(var(--k) * 1.5 - 0.5);
+  transform: translate3d(calc((1 - var(--k)) * var(--dx)), 0, 0);
+}
+
+.scene-panel[data-theme="page"] {
+  color: inherit;
+  background: rgb(var(--page-rgb, 255 255 255) / 0.82);
+  border-color: var(--accent, #4ade9a);
+  box-shadow: 0 24px 60px -30px rgb(11 37 69 / 0.4);
+}
+
+.scene-hero {
+  text-shadow: 0 2px 24px rgb(0 20 40 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-panel,
+  .scene-panel > * {
+    clip-path: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .scene-panel,
+  .scene-panel[data-side="right"] {
+    max-width: 100%;
+    margin-left: 0;
+    padding: 1.2rem 1.3rem 1.4rem;
+    --dx: 0;
+  }
+}
+
+/* Bandeau défilant (marquee) */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 30s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* Lueur suivant le pointeur (bannière immersif) */
+.pointer-glow {
+  background: radial-gradient(
+    600px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(74 222 154 / 0.12),
+    transparent 60%
+  );
+}
