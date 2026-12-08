@@ -1,0 +1,87 @@
+# DovSofTech — Site vitrine
+
+Site vitrine de l'entreprise informatique **DovSofTech** (Yaoundé, Cameroun).
+Next.js (App Router) · TypeScript · Tailwind CSS · Framer Motion.
+
+## Lancer le projet en développement
+
+```bash
+cd dovsoftech
+npm install
+npm run dev
+```
+
+Ouvrez http://localhost:3000.
+
+Build de production :
+
+```bash
+npm run build
+npm start
+```
+
+## Configurer l'envoi d'e-mails (formulaire de contact)
+
+Le formulaire envoie un e-mail à **dovsoftech@gmail.com** via SMTP (Nodemailer).
+Toutes les clés sont dans des variables d'environnement, jamais dans le code.
+
+1. Copiez le fichier d'exemple :
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Avec **Gmail** (recommandé pour démarrer) :
+   - Activez la validation en deux étapes sur le compte Google.
+   - Créez un « mot de passe d'application » sur
+     https://myaccount.google.com/apppasswords
+   - Renseignez `.env` :
+
+     ```
+     SMTP_HOST=smtp.gmail.com
+     SMTP_PORT=465
+     SMTP_SECURE=true
+     SMTP_USER=dovsoftech@gmail.com
+     SMTP_PASS=le_mot_de_passe_application_généré
+     CONTACT_TO=dovsoftech@gmail.com
+     ```
+
+3. Redémarrez `npm run dev` (les variables sont lues au démarrage).
+
+Sans configuration SMTP, le formulaire renvoie un message d'erreur propre et
+redirige vers WhatsApp. L'API est protégée contre le spam : champ « honeypot »
+invisible + délai minimum de 3 secondes avant l'envoi.
+
+> Alternative sans SMTP : remplacez le transporteur Nodemailer dans
+> `src/app/api/contact/route.ts` par un service d'e-mail transactionnel
+> (Resend, Brevo…) en conservant les clés dans les variables d'environnement.
+
+## Contenus à compléter
+
+Aucun client, témoignage, chiffre ou membre d'équipe n'a été inventé. Les
+emplacements sont marqués « à compléter » :
+
+- `src/lib/data.ts` → tableau `projects` (réalisations réelles) et
+  `teamSlots` (équipe).
+- `src/app/a-propos/page.tsx` → historique de l'entreprise.
+- `src/components/ProjectGrid.tsx` → images des projets.
+- Slogan / textes : `src/app/page.tsx`, `src/lib/site.ts`.
+
+## Mettre le site en ligne
+
+1. **Build** : `npm run build` (doit réussir sans erreur).
+2. Choisissez un hébergeur Node.js :
+   - **Vercel** (recommandé, gratuit) : poussez le code sur GitHub puis
+     importez le dépôt sur vercel.com. Ajoutez les variables SMTP dans
+     *Project → Settings → Environment Variables*.
+   - **VPS / serveur local** : `npm run build && npm start` derrière Nginx
+     ou Caddy (proxy inverse sur le port 3000).
+3. **Domaine** : pointez votre domaine (ex. `dovsoftech.com`) vers
+   l'hébergeur, puis définissez `NEXT_PUBLIC_SITE_URL=https://dovsoftech.com`
+   pour que le sitemap et Open Graph utilisent la bonne URL.
+4. **Vérifier** : formulaire (message de succès + réception dans la boîte
+   Gmail), sitemap sur `/sitemap.xml`, robots sur `/robots.txt`, mode sombre,
+   navigation mobile, liens tel/WhatsApp/e-mail.
+# Dovsoftech
+# Dovsoftech
+# Dovsoftech
