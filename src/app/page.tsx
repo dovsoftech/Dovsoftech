@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Hero from "@/components/Hero";
+import ImmersiveHero from "@/components/immersive/ImmersiveHero";
 import SectionTitle from "@/components/SectionTitle";
 import CTASection from "@/components/CTASection";
 import FaqAccordion from "@/components/FaqAccordion";
@@ -23,24 +23,26 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={faqJsonLd()} />
-      <Hero />
+      <ImmersiveHero />
 
       {/* Services */}
-      <section className="py-16 sm:py-20">
+      <section className="bg-white py-20 sm:py-28 dark:bg-night-dark">
         <div className="container-page">
           <SectionTitle
-            center
             eyebrow="Nos services"
-            title="Des solutions informatiques complètes"
-            text="Six pôles d'expertise pour couvrir l'ensemble de vos besoins numériques, du site web à la caméra de surveillance."
+            title="Six domaines, un seul interlocuteur"
+            text="Du site web à la caméra de surveillance, une équipe locale prend en charge l'ensemble de vos besoins informatiques."
           />
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((s) => (
-              <article key={s.slug} className="card h-full p-6">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary dark:text-primary-light">
-                  <Icon name={s.icon} className="h-6 w-6" />
-                </span>
-                <h3 className="mt-4 font-heading text-lg font-semibold text-night dark:text-white">
+          <ul className="mt-14 grid border-t border-slate-200 sm:grid-cols-2 lg:grid-cols-3 dark:border-white/10">
+            {services.map((s, i) => (
+              <li
+                key={s.slug}
+                className="border-b border-slate-200 py-8 sm:px-6 sm:odd:pl-0 lg:px-8 lg:odd:px-8 lg:[&:nth-child(3n+1)]:pl-0 lg:[&:nth-child(3n)]:pr-0 dark:border-white/10"
+              >
+                <p className="font-heading text-xs font-semibold tracking-widest text-primary dark:text-primary-light">
+                  {String(i + 1).padStart(2, "0")}
+                </p>
+                <h3 className="mt-3 font-heading text-lg font-semibold text-night dark:text-white">
                   {s.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
@@ -52,56 +54,49 @@ export default function HomePage() {
                 >
                   En savoir plus <Icon name="arrow" className="h-4 w-4" />
                 </Link>
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* Points forts */}
-      <section className="bg-slate-50 py-16 sm:py-20 dark:bg-night-dark/60">
+      <section className="bg-slate-50 py-20 sm:py-28 dark:bg-night">
         <div className="container-page">
-          <SectionTitle
-            center
-            eyebrow="Pourquoi nous choisir"
-            title="Nos points forts"
-          />
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <SectionTitle eyebrow="Pourquoi nous choisir" title="Ce que vous pouvez attendre de nous" />
+          <ul className="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {strengths.map((st) => (
-              <div key={st.title} className="card h-full p-6 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary dark:text-primary-light">
-                  <Icon name={st.icon} className="h-6 w-6" />
+              <li key={st.title}>
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-primary-light">
+                  <Icon name={st.icon} className="h-5 w-5" />
                 </span>
-                <h3 className="mt-3 font-heading text-base font-semibold text-night dark:text-white">
+                <h3 className="mt-4 font-heading text-base font-semibold text-night dark:text-white">
                   {st.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                   {st.text}
                 </p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* Méthode */}
-      <section className="py-16 sm:py-20">
+      <section className="bg-white py-20 sm:py-28 dark:bg-night-dark">
         <div className="container-page">
           <SectionTitle
             eyebrow="Notre méthode"
-            title="Comment nous travaillons"
+            title="Quatre étapes, sans surprise"
             text="Un processus simple et transparent, du premier échange jusqu'au suivi après livraison."
           />
-          <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {method.map((m) => (
-              <li key={m.step} className="card relative h-full p-6 pt-8">
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-4 left-6 rounded-xl bg-gold px-3 py-1 font-heading text-sm font-bold text-night shadow-card"
-                >
+              <li key={m.step} className="border-t-2 border-primary pt-5 dark:border-primary-light">
+                <p className="font-heading text-sm font-bold text-primary dark:text-primary-light">
                   {m.step}
-                </span>
-                <h3 className="font-heading text-base font-semibold text-night dark:text-white">
+                </p>
+                <h3 className="mt-2 font-heading text-base font-semibold text-night dark:text-white">
                   {m.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
@@ -114,7 +109,7 @@ export default function HomePage() {
       </section>
 
       {/* FAQ */}
-      <section className="bg-slate-50 py-16 sm:py-20 dark:bg-night-dark/60">
+      <section className="bg-slate-50 py-20 sm:py-28 dark:bg-night">
         <div className="container-page">
           <SectionTitle
             center
