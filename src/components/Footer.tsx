@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import Icon from "./Icon";
-import { services } from "@/lib/data";
+import { hasProjects, services } from "@/lib/data";
 import { site, whatsappLink } from "@/lib/site";
 
 export default function Footer() {
@@ -34,7 +34,7 @@ export default function Footer() {
             {services.map((s) => (
               <li key={s.slug}>
                 <Link
-                  href={`/services#${s.slug}`}
+                  href={`/services/${s.slug}`}
                   className="transition-colors hover:text-primary-light"
                 >
                   {s.title}
@@ -54,11 +54,13 @@ export default function Footer() {
                 Accueil
               </Link>
             </li>
-            <li>
-              <Link href="/realisations" className="transition-colors hover:text-primary-light">
-                Réalisations
-              </Link>
-            </li>
+            {hasProjects && (
+              <li>
+                <Link href="/realisations" className="transition-colors hover:text-primary-light">
+                  Réalisations
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/a-propos" className="transition-colors hover:text-primary-light">
                 À propos
@@ -98,6 +100,8 @@ export default function Footer() {
           <li>
             <a
               href={whatsappLink("Bonjour DovSofTech,")}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 transition-colors hover:text-primary-light"
             >
               <Icon name="whatsapp" className="h-4 w-4 shrink-0" />

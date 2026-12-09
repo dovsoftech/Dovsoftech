@@ -61,10 +61,10 @@ invisible + délai minimum de 3 secondes avant l'envoi.
 Aucun client, témoignage, chiffre ou membre d'équipe n'a été inventé. Les
 emplacements sont marqués « à compléter » :
 
-- `src/lib/data.ts` → tableau `projects` (réalisations réelles) et
-  `teamSlots` (équipe).
-- `src/app/a-propos/page.tsx` → historique de l'entreprise.
-- `src/components/ProjectGrid.tsx` → images des projets.
+- `src/lib/data.ts` → tableau `projects` (réalisations réelles). Tant qu'il
+  est vide, la page « Réalisations » reste hors du menu, hors du sitemap et
+  non indexée ; dès qu'il contient un projet, elle apparaît automatiquement.
+- `src/lib/site.ts` → coordonnées, URL publique, date de mise à jour.
 - Slogan / textes : `src/app/page.tsx`, `src/lib/site.ts`.
 
 ## Mettre le site en ligne

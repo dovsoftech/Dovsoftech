@@ -144,7 +144,10 @@ export type Project = {
   title: string;
   category: "web" | "mobile" | "reseaux" | "videosurveillance";
   summary: string;
-  status: "a-completer";
+  /** Chemin d'une image dans /public (ex. « /images/mon-projet.jpg »). */
+  image?: string;
+  /** Technologies ou matériels utilisés (facultatif). */
+  tags?: string[];
 };
 
 export const categories = [
@@ -155,41 +158,12 @@ export const categories = [
   { key: "videosurveillance", label: "Vidéosurveillance" },
 ] as const;
 
-// ATTENTION — EMPLACEMENTS « À COMPLÉTER » — aucun projet réel n'est inventé.
-// Ajoutez ici vos réalisations réelles : titre, catégorie, résumé, image.
-export const projects: Project[] = [
-  {
-    title: "Projet à compléter — site web",
-    category: "web",
-    summary: "Emplacement réservé : décrivez ici une réalisation web réelle.",
-    status: "a-completer",
-  },
-  {
-    title: "Projet à compléter — application mobile",
-    category: "mobile",
-    summary: "Emplacement réservé : décrivez ici une application mobile réelle.",
-    status: "a-completer",
-  },
-  {
-    title: "Projet à compléter — réseau d'entreprise",
-    category: "reseaux",
-    summary: "Emplacement réservé : décrivez ici une installation réseau réelle.",
-    status: "a-completer",
-  },
-  {
-    title: "Projet à compléter — vidéosurveillance",
-    category: "videosurveillance",
-    summary:
-      "Emplacement réservé : décrivez ici une installation de vidéosurveillance réelle.",
-    status: "a-completer",
-  },
-];
+// Ajoutez ici vos réalisations RÉELLES (titre, catégorie, résumé, image).
+// Tant que ce tableau est vide, la page « Réalisations » reste hors du menu,
+// hors du sitemap et non indexée : aucun faux projet n'est affiché.
+export const projects: Project[] = [];
 
-export const teamSlots = [
-  { role: "Fondateur / Gérant", name: "À compléter" },
-  { role: "Développeur", name: "À compléter" },
-  { role: "Technicien réseau", name: "À compléter" },
-];
+export const hasProjects = projects.length > 0;
 
 export const values = [
   {
@@ -211,52 +185,6 @@ export const values = [
     title: "Accessibilité",
     text: "La technologie rendue accessible à tous, à prix juste.",
     icon: "sprout",
-  },
-];
-
-export const audiences = [
-  {
-    title: "Particuliers",
-    text: "Dépannage, installation, formation et matériel : une informatique simple et accessible à la maison.",
-    icon: "laptop",
-  },
-  {
-    title: "Commerces & PME",
-    text: "Site web, caisse, réseau, vidéosurveillance : des outils fiables pour vendre et travailler sereinement.",
-    icon: "monitor",
-  },
-  {
-    title: "Écoles & formations",
-    text: "Salle informatique, réseau, formation des utilisateurs : l'outillage complet des établissements.",
-    icon: "graduation",
-  },
-  {
-    title: "Ong & associations",
-    text: "Présence en ligne, équipements et suivi technique adaptés aux budgets des structures à but non lucratif.",
-    icon: "heart",
-  },
-];
-
-export const engagements = [
-  {
-    title: "Devis clair et gratuit",
-    text: "Chaque prestation commence par un devis détaillé, sans engagement ni frais cachés.",
-    icon: "check-circle",
-  },
-  {
-    title: "Interventions rapides",
-    text: "Pour les pannes, nous vous répondons par téléphone ou WhatsApp et convenons d'un délai.",
-    icon: "zap",
-  },
-  {
-    title: "Matériel conseillé",
-    text: "Nous ne vendons que ce dont vous avez besoin, avec un avis honnête sur chaque équipement.",
-    icon: "wallet",
-  },
-  {
-    title: "Suivi après prestation",
-    text: "Une question après une installation ou une livraison ? Nous restons joignables.",
-    icon: "chat",
   },
 ];
 
@@ -285,10 +213,4 @@ export const faq = [
     q: "La formation est-elle possible en groupe ?",
     a: "Oui, les formations se font en individuel ou en groupe, sur des programmes standards ou sur mesure. Décrivez votre besoin et nous vous proposerons un format adapté.",
   },
-];
-
-export const zones = [
-  "Yaoundé (tous quartiers)",
-  "Environs immédiats de Yaoundé",
-  "Autres villes du Cameroun : sur étude de faisabilité",
 ];

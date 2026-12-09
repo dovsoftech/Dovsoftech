@@ -3,11 +3,43 @@ import nodemailer from "nodemailer";
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+// Limite de fréquence (5 envois / heure / adresse IP). Stockée en mémoire : elle
+// se réinitialise au redémarrage du serveur, ce qui suffit contre les abus simples.
+const WINDOW_MS = 60 * 60 * 1000;
+const MAX_PER_WINDOW = 5;
+const hits = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (recent.length >= MAX_PER_WINDOW) {
+    hits.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 500) {
+    for (const [key, times] of hits) {
+      if (times.every((t) => now - t >= WINDOW_MS)) hits.delete(key);
+    }
+  }
+  return false;
+}
+
 function str(value: unknown, max = 2000): string {
   return typeof value === "string" ? value.slice(0, max).trim() : "";
 }
 
 export async function POST(request: Request) {
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "inconnu";
+  if (isRateLimited(ip)) {
+    return NextResponse.json(
+      { error: "Trop de messages envoyés. Réessayez plus tard ou écrivez-nous sur WhatsApp." },
+      { status: 429 }
+    );
+  }
+
   let body: Record<string, unknown>;
   try {
     body = await request.json();
