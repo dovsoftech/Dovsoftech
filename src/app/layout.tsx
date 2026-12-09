@@ -4,6 +4,8 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import JsonLd from "@/components/JsonLd";
+import { organizationJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 const sora = Sora({
@@ -21,26 +23,26 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "DovSofTech — Entreprise informatique à Yaoundé",
+    default: "DovSofTech — Développement web, réseaux et maintenance à Yaoundé",
     template: "%s | DovSofTech",
   },
   description: site.description,
-  keywords: [
-    "informatique Yaoundé",
-    "développement web Cameroun",
-    "maintenance informatique Yaoundé",
-    "vidéosurveillance Cameroun",
-    "réseaux informatiques",
-    "DovSofTech",
-  ],
   openGraph: {
     type: "website",
     locale: "fr_FR",
     siteName: site.name,
     title: "DovSofTech — Entreprise informatique à Yaoundé",
     description: site.description,
-    images: [{ url: "/logo.png", width: 2000, height: 2000, alt: site.name }],
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `${site.name} — services informatiques à Yaoundé`,
+      },
+    ],
   },
+  twitter: { card: "summary_large_image" },
   icons: { icon: "/icon.png" },
 };
 
@@ -77,6 +79,7 @@ export default function RootLayout({
         >
           Aller au contenu
         </a>
+        <JsonLd data={organizationJsonLd()} />
         <Header />
         <main id="contenu">{children}</main>
         <Footer />
