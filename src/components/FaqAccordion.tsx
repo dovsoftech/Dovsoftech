@@ -3,15 +3,18 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Icon from "./Icon";
-import { faq } from "@/lib/data";
 
-export default function FaqAccordion() {
+export default function FaqAccordion({
+  items,
+}: {
+  items: { q: string; a: string }[];
+}) {
   const [open, setOpen] = useState<number | null>(0);
   const reduced = useReducedMotion();
 
   return (
     <div className="mx-auto max-w-3xl space-y-3">
-      {faq.map((item, i) => {
+      {items.map((item, i) => {
         const isOpen = open === i;
         return (
           <div key={item.q} className="card overflow-hidden">

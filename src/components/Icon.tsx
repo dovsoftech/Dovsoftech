@@ -49,6 +49,13 @@ const icons: Record<string, ReactNode> = {
     </>
   ),
   zap: <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" />
+    </>
+  ),
   wallet: (
     <>
       <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />

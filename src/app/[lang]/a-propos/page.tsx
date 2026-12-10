@@ -4,56 +4,60 @@ import Icon from "@/components/Icon";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import SectionTitle from "@/components/SectionTitle";
-import { strengths, values } from "@/lib/data";
+import { getDictionary } from "@/lib/i18n";
+import { localePath } from "@/lib/i18n/config";
+import { getLang, type LangParams } from "@/lib/i18n/params";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({
-  title: "À propos",
-  socialTitle: "À propos | DovSofTech",
-  description:
-    "DovSofTech, entreprise informatique basée à Yaoundé : notre mission, nos valeurs et notre façon de travailler.",
-  path: "/a-propos",
-});
+export async function generateMetadata({ params }: LangParams) {
+  const lang = await getLang(params);
+  const dict = getDictionary(lang);
+  return pageMetadata({
+    lang,
+    title: dict.about.meta.title,
+    socialTitle: dict.about.meta.socialTitle,
+    description: dict.about.meta.description,
+    path: "/a-propos",
+    ogAlt: dict.site.ogAlt,
+  });
+}
 
-export default function AProposPage() {
+export default async function AProposPage({ params }: LangParams) {
+  const lang = await getLang(params);
+  const dict = getDictionary(lang);
+  const a = dict.about;
+
   return (
     <>
       <PageHero
-        eyebrow="À propos"
-        title="Rendre la technologie utile et accessible"
-        text="DovSofTech est née d'une conviction : chaque particulier et chaque entreprise mérite un accès simple et fiable aux technologies."
+        eyebrow={a.eyebrow}
+        title={a.heroTitle}
+        text={a.heroText}
         image="/images/visuals/city-b.jpg"
-        crumbs={[{ label: "Accueil", href: "/" }, { label: "À propos" }]}
+        crumbsLabel={dict.common.breadcrumb}
+        crumbs={[{ label: dict.common.home, href: localePath(lang, "/") }, { label: dict.nav.about }]}
       />
 
       <section className="bg-white py-16 sm:py-24 dark:bg-night-dark">
         <div className="container-page grid items-center gap-12 lg:grid-cols-2">
           <Reveal>
-            <SectionTitle eyebrow="Qui sommes-nous ?" title="Une entreprise informatique de Yaoundé" />
+            <SectionTitle eyebrow={a.who.eyebrow} title={a.who.title} />
             <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">
-              <p>
-                DovSofTech accompagne particuliers, commerces, écoles et entreprises dans leurs
-                besoins numériques : création de sites web et d'applications, maintenance
-                d'équipements, installation de réseaux et de vidéosurveillance, formation et
-                fourniture de matériel.
-              </p>
-              <p>
-                Notre ambition : rendre la technologie utile, accessible et durable pour tous, avec
-                un interlocuteur unique du premier échange jusqu'au suivi.
-              </p>
+              <p>{a.who.p1}</p>
+              <p>{a.who.p2}</p>
             </div>
           </Reveal>
           <Reveal delay={100}>
             <div className="relative aspect-[8/5] overflow-hidden rounded-2xl">
               <Image
                 src="/images/visuals/city-a.jpg"
-                alt="Visualisation d'une ville numérique, de nuit"
+                alt={a.who.imageAlt}
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="object-cover"
               />
               <p className="absolute left-3 top-3 rounded border border-white/25 bg-black/30 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-white/80">
-                Visualisation
+                {dict.common.visual}
               </p>
             </div>
           </Reveal>
@@ -63,10 +67,10 @@ export default function AProposPage() {
       <section className="bg-slate-50 py-16 sm:py-24 dark:bg-night">
         <div className="container-page">
           <Reveal>
-            <SectionTitle eyebrow="Nos valeurs" title="Ce qui guide notre travail" />
+            <SectionTitle eyebrow={a.values.eyebrow} title={a.values.title} />
           </Reveal>
           <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {values.map((v, i) => (
+            {a.values.items.map((v, i) => (
               <li key={v.title}>
                 <Reveal delay={i * 70}>
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary dark:text-primary-light">
@@ -88,10 +92,10 @@ export default function AProposPage() {
       <section className="bg-white py-16 sm:py-24 dark:bg-night-dark">
         <div className="container-page">
           <Reveal>
-            <SectionTitle eyebrow="Nos engagements" title="Ce que vous pouvez attendre de nous" />
+            <SectionTitle eyebrow={a.commitments.eyebrow} title={a.commitments.title} />
           </Reveal>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2">
-            {strengths.map((st, i) => (
+            {dict.strengths.map((st, i) => (
               <li key={st.title}>
                 <Reveal delay={i * 60} className="h-full">
                   <div className="flex h-full items-start gap-4 rounded-2xl border border-slate-200 p-5 dark:border-white/10">
@@ -114,7 +118,7 @@ export default function AProposPage() {
         </div>
       </section>
 
-      <CTASection />
+      <CTASection lang={lang} />
     </>
   );
 }

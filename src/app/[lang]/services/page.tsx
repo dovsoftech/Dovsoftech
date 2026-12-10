@@ -4,25 +4,41 @@ import Icon from "@/components/Icon";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import ServiceVisual from "@/components/ServiceVisual";
-import { services } from "@/lib/data";
+import { getServices } from "@/lib/content";
+import { getDictionary } from "@/lib/i18n";
+import { localePath } from "@/lib/i18n/config";
+import { getLang, type LangParams } from "@/lib/i18n/params";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({
-  title: "Services informatiques à Yaoundé",
-  socialTitle: "Services informatiques à Yaoundé | DovSofTech",
-  description:
-    "Développement web et mobile, maintenance et dépannage, réseaux, vidéosurveillance, formation et vente de matériel informatique à Yaoundé.",
-  path: "/services",
-});
+export async function generateMetadata({ params }: LangParams) {
+  const lang = await getLang(params);
+  const dict = getDictionary(lang);
+  const l = dict.services.list;
+  return pageMetadata({
+    lang,
+    title: l.title,
+    socialTitle: l.socialTitle,
+    description: l.description,
+    path: "/services",
+    ogAlt: dict.site.ogAlt,
+  });
+}
 
-export default function ServicesPage() {
+export default async function ServicesPage({ params }: LangParams) {
+  const lang = await getLang(params);
+  const dict = getDictionary(lang);
+  const l = dict.services.list;
+  const services = getServices(dict);
+  const to = (path: string) => localePath(lang, path);
+
   return (
     <>
       <PageHero
-        eyebrow="Services"
-        title="Tout l'informatique, un seul partenaire"
-        text="Des prestations adaptées aux particuliers, aux commerces, aux écoles et aux entreprises de la région de Yaoundé."
-        crumbs={[{ label: "Accueil", href: "/" }, { label: "Services" }]}
+        eyebrow={l.eyebrow}
+        title={l.heroTitle}
+        text={l.heroText}
+        crumbsLabel={dict.common.breadcrumb}
+        crumbs={[{ label: dict.common.home, href: to("/") }, { label: dict.nav.services }]}
       />
 
       <section className="bg-white py-16 sm:py-24 dark:bg-night-dark">
@@ -65,11 +81,11 @@ export default function ServicesPage() {
                       ))}
                     </ul>
                     <div className="mt-7 flex flex-wrap gap-3">
-                      <Link href={`/services/${s.slug}`} className="btn-outline !py-2.5 !px-5">
-                        Voir le détail
+                      <Link href={to(`/services/${s.slug}`)} className="btn-outline !py-2.5 !px-5">
+                        {dict.common.seeDetail}
                       </Link>
-                      <Link href="/contact" className="btn-primary !py-2.5 !px-5">
-                        Demander un devis
+                      <Link href={to("/contact")} className="btn-primary !py-2.5 !px-5">
+                        {dict.common.quote}
                       </Link>
                     </div>
                   </div>
@@ -80,7 +96,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <CTASection />
+      <CTASection lang={lang} />
     </>
   );
 }
