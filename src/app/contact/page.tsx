@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
-import SectionTitle from "@/components/SectionTitle";
+import PageHero from "@/components/PageHero";
+import Reveal from "@/components/Reveal";
 import Icon from "@/components/Icon";
 import { pageMetadata } from "@/lib/seo";
 import { site, whatsappLink } from "@/lib/site";
@@ -16,21 +16,20 @@ export const metadata = pageMetadata({
 export default function ContactPage() {
   return (
     <>
-      <section className="bg-slate-50 py-16 dark:bg-night-dark/60">
-        <div className="container-page">
-          <SectionTitle
-            as={1}
-            eyebrow="Contact"
-            title="Parlons de votre projet"
-            text="Remplissez le formulaire ou contactez-nous directement. Devis gratuit et sans engagement."
-          />
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Contact"
+        title="Parlons de votre projet"
+        text="Décrivez votre besoin : devis gratuit et sans engagement. Vous pouvez aussi nous joindre directement par téléphone ou WhatsApp."
+        image="/images/visuals/city-c.jpg"
+        crumbs={[{ label: "Accueil", href: "/" }, { label: "Contact" }]}
+      />
 
-      <section className="py-16">
+      <section className="bg-white py-16 sm:py-24 dark:bg-night-dark">
         <div className="container-page grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-3">
+            <Reveal>
               <ContactForm />
+            </Reveal>
           </div>
 
           <div className="space-y-6 lg:col-span-2">

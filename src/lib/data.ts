@@ -214,3 +214,42 @@ export const faq = [
     a: "Oui, les formations se font en individuel ou en groupe, sur des programmes standards ou sur mesure. Décrivez votre besoin et nous vous proposerons un format adapté.",
   },
 ];
+
+/** Bandeau de réassurance sous l'ouverture. */
+export const trust = [
+  { icon: "wallet", title: "Devis gratuit", text: "Sans engagement, adapté à votre budget." },
+  { icon: "map-pin", title: "Basés à Yaoundé", text: "Intervention sur place, atelier local." },
+  { icon: "whatsapp", title: "Joignables sur WhatsApp", text: "Un message suffit pour démarrer." },
+  { icon: "handshake", title: "Un seul interlocuteur", text: "Du premier échange jusqu'au suivi." },
+];
+
+/** À qui nous nous adressons, et avec quels services. */
+export const audiences = [
+  {
+    title: "Particuliers",
+    text: "Un ordinateur lent, une panne, un achat à conseiller ou une première prise en main : nous intervenons à domicile ou en atelier.",
+    services: ["maintenance-depannage", "vente-materiel", "formation"],
+  },
+  {
+    title: "Commerces et boutiques",
+    text: "Un site pour être trouvé, un réseau fiable et des caméras pour surveiller le point de vente à distance.",
+    services: ["developpement-web-mobile", "reseaux", "videosurveillance"],
+  },
+  {
+    title: "Écoles et centres de formation",
+    text: "Des salles équipées, un réseau stable pour tous les postes, et des sessions pour former élèves et personnel.",
+    services: ["reseaux", "formation", "vente-materiel"],
+  },
+  {
+    title: "PME et entreprises",
+    text: "Des applications adaptées à votre activité, un parc informatique entretenu et des accès sécurisés.",
+    services: ["developpement-web-mobile", "maintenance-depannage", "reseaux"],
+  },
+];
+
+/** Déroulé d'une prestation, affiché sur chaque page de service. */
+export const serviceSteps = [
+  { title: "Vous nous écrivez", text: "Par le formulaire, WhatsApp ou téléphone : décrivez votre besoin en quelques lignes." },
+  { title: "Vous recevez un devis", text: "Clair, détaillé, gratuit et sans engagement. Vous décidez ensuite." },
+  { title: "Nous réalisons et suivons", text: "La prestation est menée avec un point d'avancement, puis un suivi après livraison." },
+];
