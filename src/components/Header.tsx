@@ -5,20 +5,52 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
-import { hasProjects } from "@/lib/data";
+import { localePath, type Locale } from "@/lib/i18n/config";
 
-const links = [
-  { href: "/", label: "Accueil" },
-  { href: "/services", label: "Services" },
-  // La page Réalisations n'apparaît qu'une fois de vrais projets ajoutés.
-  ...(hasProjects ? [{ href: "/realisations", label: "Réalisations" }] : []),
-  { href: "/a-propos", label: "À propos" },
-  { href: "/contact", label: "Contact" },
-];
+type Labels = {
+  home: string;
+  services: string;
+  projects: string;
+  about: string;
+  blog: string;
+  contact: string;
+  quote: string;
+  main: string;
+  mobile: string;
+  openMenu: string;
+  closeMenu: string;
+  homeAria: string;
+  logoAlt: string;
+  themeToLight: string;
+  themeToDark: string;
+  language: string;
+  switchTo: string;
+};
 
-export default function Header() {
-  const pathname = usePathname();
+export default function Header({
+  lang,
+  hasProjects,
+  labels: t,
+}: {
+  lang: Locale;
+  hasProjects: boolean;
+  labels: Labels;
+}) {
+  const rawPath = usePathname();
+  // Chemin sans la langue : « /fr/services/reseaux » → « /services/reseaux ».
+  const pathname = rawPath.replace(new RegExp(`^/${lang}(?=/|$)`), "") || "/";
+  const links = [
+    { href: "/", label: t.home },
+    { href: "/services", label: t.services },
+    // La page Réalisations n'apparaît qu'une fois de vrais projets ajoutés.
+    ...(hasProjects ? [{ href: "/realisations", label: t.projects }] : []),
+    { href: "/blog", label: t.blog },
+    { href: "/a-propos", label: t.about },
+    { href: "/contact", label: t.contact },
+  ];
+  const to = (href: string) => localePath(lang, href);
   const [open, setOpen] = useState(false);
   const [overHero, setOverHero] = useState(false);
   const reduced = useReducedMotion();
@@ -55,13 +87,13 @@ export default function Header() {
     >
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link
-          href="/"
+          href={to("/")}
           className="flex items-center gap-2"
-          aria-label="DovSofTech — retour à l'accueil"
+          aria-label={t.homeAria}
         >
           <Image
             src="/logo.png"
-            alt="Logo DovSofTech"
+            alt={t.logoAlt}
             width={40}
             height={40}
             priority
@@ -72,14 +104,14 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Navigation principale">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={t.main}>
           {links.map((link) => {
             const active = isActive(link.href);
             return (
               <Link
                 key={link.href}
-                href={link.href}
-                className={`rounded-lg px-3 py-2 font-heading text-sm font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+                href={to(link.href)}
+                className={`whitespace-nowrap rounded-lg px-2.5 py-2 font-heading text-sm font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
                   active
                     ? "bg-primary/10 text-primary-dark dark:text-primary-light"
                     : "text-slate-600 hover:bg-slate-100 hover:text-night dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
@@ -90,20 +122,24 @@ export default function Header() {
               </Link>
             );
           })}
-          <ThemeToggle />
-          <Link href="/contact" className="btn-primary ml-2 !py-2 !px-4">
-            Demander un devis
+          <div className="ml-1 flex items-center gap-2">
+            <LanguageSwitcher lang={lang} label={t.language} switchTo={t.switchTo} />
+            <ThemeToggle toLight={t.themeToLight} toDark={t.themeToDark} />
+          </div>
+          <Link href={to("/contact")} className="btn-primary ml-2 whitespace-nowrap !py-2 !px-4">
+            {t.quote}
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggle />
+        <div className="flex items-center gap-2 lg:hidden">
+          <LanguageSwitcher lang={lang} label={t.language} switchTo={t.switchTo} />
+          <ThemeToggle toLight={t.themeToLight} toDark={t.themeToDark} />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="menu-mobile"
-            aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-label={open ? t.closeMenu : t.openMenu}
             className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/15"
           >
             <motion.span
@@ -129,18 +165,18 @@ export default function Header() {
         {open && (
           <motion.nav
             id="menu-mobile"
-            aria-label="Navigation mobile"
+            aria-label={t.mobile}
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: dur, ease: "easeInOut" }}
-            className="overflow-hidden border-t border-slate-200/60 bg-white md:hidden dark:border-white/10 dark:bg-night"
+            className="overflow-hidden border-t border-slate-200/60 bg-white lg:hidden dark:border-white/10 dark:bg-night"
           >
             <ul className="container-page flex flex-col gap-1 py-4">
               {links.map((link) => (
                 <li key={link.href}>
                   <Link
-                    href={link.href}
+                    href={to(link.href)}
                     onClick={() => setOpen(false)}
                     className={`block rounded-lg px-4 py-3 font-heading text-base font-medium transition-colors ${
                       isActive(link.href)
@@ -154,11 +190,11 @@ export default function Header() {
               ))}
               <li className="mt-2">
                 <Link
-                  href="/contact"
+                  href={to("/contact")}
                   onClick={() => setOpen(false)}
                   className="btn-primary w-full"
                 >
-                  Demander un devis
+                  {t.quote}
                 </Link>
               </li>
             </ul>

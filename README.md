@@ -1,6 +1,6 @@
 # DovSofTech — Site vitrine
 
-Site vitrine de l'entreprise informatique **DovSofTech** (Yaoundé, Cameroun).
+Site vitrine de l'entreprise informatique **DovSofTech** (clients dans le monde entier, site en français et en anglais).
 Next.js (App Router) · TypeScript · Tailwind CSS · Framer Motion.
 
 ## Lancer le projet en développement
@@ -61,11 +61,25 @@ invisible + délai minimum de 3 secondes avant l'envoi.
 Aucun client, témoignage, chiffre ou membre d'équipe n'a été inventé. Les
 emplacements sont marqués « à compléter » :
 
-- `src/lib/data.ts` → tableau `projects` (réalisations réelles). Tant qu'il
-  est vide, la page « Réalisations » reste hors du menu, hors du sitemap et
-  non indexée ; dès qu'il contient un projet, elle apparaît automatiquement.
+- `src/lib/content.ts` → tableau `projects` (réalisations réelles, titre et
+  résumé en français ET en anglais). Tant qu'il est vide, la page
+  « Réalisations » reste hors du menu, hors du sitemap et non indexée ; dès
+  qu'il contient un projet, elle apparaît automatiquement.
 - `src/lib/site.ts` → coordonnées, URL publique, date de mise à jour.
-- Slogan / textes : `src/app/page.tsx`, `src/lib/site.ts`.
+- Textes du site : `src/lib/i18n/fr.ts` (français) et `src/lib/i18n/en.ts`
+  (anglais). Les deux fichiers ont la même structure : TypeScript signale
+  toute traduction oubliée.
+- Articles du blog : `src/lib/blog.ts` (un article = un bloc avec son texte
+  en français et en anglais).
+
+## Langues et thème
+
+- Le site est servi sous `/fr` et `/en`. Le fichier `src/proxy.ts` redirige
+  `/` vers la langue du visiteur (cookie, puis langue du navigateur, sinon
+  français). Pour ajouter une langue : l'ajouter dans `src/lib/i18n/config.ts`,
+  créer son dictionnaire et ses articles.
+- Thème clair / sombre : suit le système par défaut, le choix du visiteur est
+  mémorisé (bouton lune / soleil dans l'en-tête).
 
 ## Mettre le site en ligne
 

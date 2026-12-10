@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Icon from "./Icon";
-import { services } from "@/lib/data";
+import type { Locale } from "@/lib/i18n/config";
 
 type Status = "idle" | "sending" | "success" | "error";
 
@@ -12,7 +12,34 @@ type FieldErrors = Partial<Record<"nom" | "tel" | "email" | "message", string>>;
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const phoneRe = /^\+?[0-9\s().-]{6,20}$/;
 
-export default function ContactForm() {
+type FormLabels = {
+  name: string;
+  phone: string;
+  email: string;
+  service: string;
+  choose: string;
+  other: string;
+  message: string;
+  honeypot: string;
+  send: string;
+  sending: string;
+  success: string;
+  fail: string;
+  errName: string;
+  errPhone: string;
+  errEmail: string;
+  errMessage: string;
+};
+
+export default function ContactForm({
+  lang,
+  labels: t,
+  serviceTitles,
+}: {
+  lang: Locale;
+  labels: FormLabels;
+  serviceTitles: string[];
+}) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverMessage, setServerMessage] = useState("");
@@ -27,13 +54,13 @@ export default function ContactForm() {
   }): FieldErrors => {
     const errs: FieldErrors = {};
     if (data.nom.trim().length < 2)
-      errs.nom = "Veuillez indiquer votre nom (2 caractères minimum).";
+      errs.nom = t.errName;
     if (data.tel.trim() && !phoneRe.test(data.tel.trim()))
-      errs.tel = "Numéro de téléphone invalide.";
+      errs.tel = t.errPhone;
     if (!emailRe.test(data.email.trim()))
-      errs.email = "Adresse e-mail invalide.";
+      errs.email = t.errEmail;
     if (data.message.trim().length < 10)
-      errs.message = "Votre message doit contenir au moins 10 caractères.";
+      errs.message = t.errMessage;
     return errs;
   };
 
@@ -61,6 +88,7 @@ export default function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...data,
+          lang,
           service: String(fd.get("service") ?? ""),
           website: String(fd.get("website") ?? ""), // honeypot
           elapsed: Date.now() - mountedAt.current,
@@ -73,15 +101,11 @@ export default function ContactForm() {
         mountedAt.current = Date.now();
       } else {
         setStatus("error");
-        setServerMessage(
-          json.error ?? "L'envoi a échoué. Réessayez ou contactez-nous par WhatsApp."
-        );
+        setServerMessage(json.error ?? t.fail);
       }
     } catch {
       setStatus("error");
-      setServerMessage(
-        "L'envoi a échoué. Réessayez ou contactez-nous par WhatsApp."
-      );
+      setServerMessage(t.fail);
     }
   };
 
@@ -94,7 +118,7 @@ export default function ContactForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="nom" className="mb-1.5 block font-heading text-sm font-semibold text-night dark:text-white">
-            Nom complet <span className="text-coral">*</span>
+            {t.name} <span className="text-coral">*</span>
           </label>
           <input
             id="nom"
@@ -111,7 +135,7 @@ export default function ContactForm() {
 
         <div>
           <label htmlFor="tel" className="mb-1.5 block font-heading text-sm font-semibold text-night dark:text-white">
-            Téléphone
+            {t.phone}
           </label>
           <input
             id="tel"
@@ -128,7 +152,7 @@ export default function ContactForm() {
 
         <div>
           <label htmlFor="email" className="mb-1.5 block font-heading text-sm font-semibold text-night dark:text-white">
-            E-mail <span className="text-coral">*</span>
+            {t.email} <span className="text-coral">*</span>
           </label>
           <input
             id="email"
@@ -147,22 +171,22 @@ export default function ContactForm() {
 
         <div>
           <label htmlFor="service" className="mb-1.5 block font-heading text-sm font-semibold text-night dark:text-white">
-            Service concerné
+            {t.service}
           </label>
           <select id="service" name="service" className={inputClass} defaultValue="">
-            <option value="">— Choisir un service —</option>
-            {services.map((s) => (
-              <option key={s.slug} value={s.title}>
-                {s.title}
+            <option value="">{t.choose}</option>
+            {serviceTitles.map((title) => (
+              <option key={title} value={title}>
+                {title}
               </option>
             ))}
-            <option value="Autre">Autre</option>
+            <option value={t.other}>{t.other}</option>
           </select>
         </div>
 
         <div className="sm:col-span-2">
           <label htmlFor="message" className="mb-1.5 block font-heading text-sm font-semibold text-night dark:text-white">
-            Message <span className="text-coral">*</span>
+            {t.message} <span className="text-coral">*</span>
           </label>
           <textarea
             id="message"
@@ -182,7 +206,7 @@ export default function ContactForm() {
 
       {/* Honeypot anti-spam : invisible pour les humains */}
       <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-        <label htmlFor="website">Site web</label>
+        <label htmlFor="website">{t.honeypot}</label>
         <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
@@ -195,7 +219,7 @@ export default function ContactForm() {
           className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           <Icon name="send" className="h-5 w-5" />
-          {status === "sending" ? "Envoi en cours…" : "Envoyer le message"}
+          {status === "sending" ? t.sending : t.send}
         </motion.button>
 
         <AnimatePresence>
@@ -210,7 +234,7 @@ export default function ContactForm() {
             >
               <span className="flex items-start gap-2">
                 <Icon name="check-circle" className="mt-0.5 h-5 w-5 shrink-0" />
-                Message envoyé ! Nous vous répondrons dans les meilleurs délais.
+                {t.success}
               </span>
             </motion.p>
           )}

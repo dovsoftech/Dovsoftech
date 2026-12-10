@@ -8,33 +8,55 @@ import Reveal from "@/components/Reveal";
 import SectionTitle from "@/components/SectionTitle";
 import ServiceVisual from "@/components/ServiceVisual";
 import Image from "next/image";
-import { audiences, method, services, strengths, trust } from "@/lib/data";
+import { getServices } from "@/lib/content";
+import { getDictionary } from "@/lib/i18n";
+import { localePath } from "@/lib/i18n/config";
+import { getLang, type LangParams } from "@/lib/i18n/params";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 import { whatsappLink } from "@/lib/site";
 
-export const metadata = pageMetadata({
-  title: {
-    absolute: "DovSofTech — Développement web, réseaux et maintenance à Yaoundé",
-  },
-  socialTitle: "DovSofTech — Entreprise informatique à Yaoundé",
-  description:
-    "Développement web et mobile, maintenance, réseaux, vidéosurveillance, formation et vente de matériel. Contactez DovSofTech à Yaoundé, Cameroun.",
-  path: "/",
-});
+export async function generateMetadata({ params }: LangParams) {
+  const lang = await getLang(params);
+  const dict = getDictionary(lang);
+  return pageMetadata({
+    lang,
+    title: { absolute: dict.home.meta.title },
+    socialTitle: dict.home.meta.socialTitle,
+    description: dict.home.meta.description,
+    path: "/",
+    ogAlt: dict.site.ogAlt,
+  });
+}
 
-const titleOf = (slug: string) => services.find((s) => s.slug === slug)?.title ?? slug;
+export default async function HomePage({ params }: LangParams) {
+  const lang = await getLang(params);
+  const dict = getDictionary(lang);
+  const h = dict.home;
+  const services = getServices(dict);
+  const to = (path: string) => localePath(lang, path);
+  const titleOf = (slug: string) => services.find((s) => s.slug === slug)?.title ?? slug;
 
-export default function HomePage() {
   return (
     <>
-      <JsonLd data={faqJsonLd()} />
-      <ImmersiveHero />
+      <JsonLd data={faqJsonLd(h.faq.items)} />
+      <ImmersiveHero
+        lang={lang}
+        copy={{
+          aria: dict.hero.aria,
+          scroll: dict.hero.scroll,
+          visual: dict.common.visual,
+          quote: dict.common.quote,
+          whatsapp: dict.common.whatsapp,
+          whatsappMessage: dict.whatsapp.quote,
+          scenes: dict.hero.scenes,
+        }}
+      />
 
       {/* Réassurance : prolonge la fin de l'ouverture */}
       <section className="bg-[#071a33] pb-4 text-white">
         <div className="container-page">
           <ul className="grid gap-x-8 gap-y-6 border-y border-white/10 py-8 sm:grid-cols-2 lg:grid-cols-4">
-            {trust.map((t) => (
+            {h.trust.map((t) => (
               <li key={t.title} className="flex items-start gap-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#4ade9a]/40 text-[#4ade9a]">
                   <Icon name={t.icon} className="h-5 w-5" />
@@ -54,14 +76,13 @@ export default function HomePage() {
         <div className="container-page">
           <Reveal>
             <p className="font-heading text-xs font-semibold uppercase tracking-[0.2em] text-[#4ade9a]">
-              Nos services
+              {h.services.eyebrow}
             </p>
             <h2 className="mt-2 max-w-2xl font-heading text-3xl font-bold sm:text-4xl">
-              Six domaines, un seul interlocuteur
+              {h.services.title}
             </h2>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
-              Du site web à la caméra de surveillance, une équipe locale prend en charge
-              l'ensemble de vos besoins informatiques.
+              {h.services.text}
             </p>
           </Reveal>
           <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -69,7 +90,7 @@ export default function HomePage() {
               <li key={s.slug}>
                 <Reveal delay={(i % 3) * 80} className="h-full">
                   <Link
-                    href={`/services/${s.slug}`}
+                    href={to(`/services/${s.slug}`)}
                     className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition-all duration-300 hover:-translate-y-1 hover:border-[#4ade9a]/50 hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4ade9a]"
                   >
                     <div className="relative aspect-[8/5] overflow-hidden border-b border-white/10 transition-transform duration-500 [&>*]:transition-transform [&>*]:duration-500 group-hover:[&>*]:scale-[1.04]">
@@ -81,7 +102,7 @@ export default function HomePage() {
                         {s.short}
                       </p>
                       <span className="mt-5 inline-flex items-center gap-1 font-heading text-sm font-semibold text-[#4ade9a] transition-all duration-200 group-hover:gap-2">
-                        Découvrir <Icon name="arrow" className="h-4 w-4" />
+                        {dict.common.discover} <Icon name="arrow" className="h-4 w-4" />
                       </span>
                     </div>
                   </Link>
@@ -101,13 +122,13 @@ export default function HomePage() {
         <div className="container-page relative">
           <Reveal>
             <SectionTitle
-              eyebrow="Pour qui ?"
-              title="Des solutions pour chaque type de client"
-              text="Particulier, commerçant, école ou entreprise : nous adaptons la solution à votre usage et à votre budget."
+              eyebrow={h.audiences.eyebrow}
+              title={h.audiences.title}
+              text={h.audiences.text}
             />
           </Reveal>
           <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {audiences.map((a, i) => (
+            {h.audiences.items.map((a, i) => (
               <li key={a.title}>
                 <Reveal delay={i * 70} className="h-full">
                   <div className="flex h-full flex-col rounded-2xl border border-slate-200 p-6 dark:border-white/10">
@@ -121,7 +142,7 @@ export default function HomePage() {
                       {a.services.map((slug) => (
                         <li key={slug}>
                           <Link
-                            href={`/services/${slug}`}
+                            href={to(`/services/${slug}`)}
                             className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary-dark transition-colors hover:bg-primary/20 dark:text-primary-light"
                           >
                             {titleOf(slug)}
@@ -142,9 +163,9 @@ export default function HomePage() {
         <div className="container-page">
           <Reveal>
             <SectionTitle
-              eyebrow="Notre méthode"
-              title="Quatre étapes, sans surprise"
-              text="Un processus simple et transparent, du premier échange jusqu'au suivi après livraison."
+              eyebrow={h.method.eyebrow}
+              title={h.method.title}
+              text={h.method.text}
             />
           </Reveal>
           <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
@@ -152,7 +173,7 @@ export default function HomePage() {
               aria-hidden="true"
               className="absolute left-0 right-0 top-5 hidden border-t border-dashed border-primary/40 lg:block"
             />
-            {method.map((m, i) => (
+            {h.method.steps.map((m, i) => (
               <li key={m.step} className="relative">
                 <Reveal delay={i * 90}>
                   <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-primary font-heading text-sm font-bold text-white ring-8 ring-slate-50 dark:ring-night">
@@ -178,23 +199,23 @@ export default function HomePage() {
             <div className="relative aspect-[8/5] overflow-hidden rounded-2xl">
               <Image
                 src="/images/visuals/city-b.jpg"
-                alt="Visualisation d'une ville connectée, de nuit"
+                alt={h.commitments.imageAlt}
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="object-cover"
               />
               <p className="absolute left-3 top-3 rounded border border-white/25 bg-black/30 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-white/80">
-                Visualisation
+                {dict.common.visual}
               </p>
             </div>
           </Reveal>
           <Reveal delay={100}>
             <SectionTitle
-              eyebrow="Nos engagements"
-              title="Ce que vous pouvez attendre de nous"
+              eyebrow={h.commitments.eyebrow}
+              title={h.commitments.title}
             />
             <ul className="mt-8 space-y-6">
-              {strengths.map((st) => (
+              {dict.strengths.map((st) => (
                 <li key={st.title} className="flex items-start gap-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:text-primary-light">
                     <Icon name={st.icon} className="h-5 w-5" />
@@ -220,37 +241,37 @@ export default function HomePage() {
           <Reveal>
             <SectionTitle
               center
-              eyebrow="FAQ"
-              title="Questions fréquentes"
-              text="Les réponses aux questions que l'on nous pose le plus souvent."
+              eyebrow={h.faq.eyebrow}
+              title={h.faq.title}
+              text={h.faq.text}
             />
           </Reveal>
           <div className="mt-12">
-            <FaqAccordion />
+            <FaqAccordion items={h.faq.items} />
           </div>
           <p className="mt-10 text-center text-sm text-slate-600 dark:text-slate-400">
-            Une autre question ?{" "}
+            {h.faq.another}{" "}
             <a
-              href={whatsappLink("Bonjour DovSofTech, j'ai une question :")}
+              href={whatsappLink(dict.whatsapp.question)}
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-primary underline-offset-4 hover:underline dark:text-primary-light"
             >
-              Posez-la sur WhatsApp
+              {h.faq.onWhatsapp}
             </a>{" "}
-            ou{" "}
+            {h.faq.or}{" "}
             <Link
-              href="/contact"
+              href={to("/contact")}
               className="font-semibold text-primary underline-offset-4 hover:underline dark:text-primary-light"
             >
-              via le formulaire
+              {h.faq.viaForm}
             </Link>
             .
           </p>
         </div>
       </section>
 
-      <CTASection />
+      <CTASection lang={lang} />
     </>
   );
 }

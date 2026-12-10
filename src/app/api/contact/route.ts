@@ -26,16 +26,49 @@ function isRateLimited(ip: string): boolean {
   return false;
 }
 
+type Lang = "fr" | "en";
+
+// Messages d'erreur renvoyés au visiteur, dans sa langue.
+const messages = {
+  fr: {
+    rate: "Trop de messages envoyés. Réessayez plus tard ou écrivez-nous sur WhatsApp.",
+    invalid: "Requête invalide.",
+    fast: "Formulaire soumis trop rapidement. Patientez un instant et réessayez.",
+    fields: "Merci de vérifier les champs : nom, e-mail et message.",
+    smtp: "L'envoi d'e-mails n'est pas configuré sur le serveur. Contactez-nous directement par WhatsApp ou téléphone.",
+    server: "L'envoi a échoué côté serveur. Réessayez ou contactez-nous par WhatsApp.",
+  },
+  en: {
+    rate: "Too many messages sent. Please try again later or message us on WhatsApp.",
+    invalid: "Invalid request.",
+    fast: "The form was submitted too quickly. Please wait a moment and try again.",
+    fields: "Please check the fields: name, e-mail and message.",
+    smtp: "E-mail sending is not configured on the server. Please contact us directly by WhatsApp or phone.",
+    server: "Sending failed on the server. Please try again or contact us on WhatsApp.",
+  },
+} satisfies Record<Lang, Record<string, string>>;
+
 function str(value: unknown, max = 2000): string {
   return typeof value === "string" ? value.slice(0, max).trim() : "";
 }
 
+/** Langue du visiteur, déduite de la page d'où il écrit (/en/… ou /fr/…). */
+function langOf(request: Request): Lang {
+  const ref = request.headers.get("referer") ?? "";
+  try {
+    return new URL(ref).pathname.split("/")[1] === "en" ? "en" : "fr";
+  } catch {
+    return "fr";
+  }
+}
+
 export async function POST(request: Request) {
+  const m = messages[langOf(request)];
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "inconnu";
   if (isRateLimited(ip)) {
     return NextResponse.json(
-      { error: "Trop de messages envoyés. Réessayez plus tard ou écrivez-nous sur WhatsApp." },
+      { error: m.rate },
       { status: 429 }
     );
   }
@@ -44,7 +77,7 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+    return NextResponse.json({ error: m.invalid }, { status: 400 });
   }
 
   const nom = str(body.nom, 100);
@@ -62,7 +95,7 @@ export async function POST(request: Request) {
   }
   if (elapsed < 3000) {
     return NextResponse.json(
-      { error: "Formulaire soumis trop rapidement. Patientez un instant et réessayez." },
+      { error: m.fast },
       { status: 400 }
     );
   }
@@ -70,7 +103,7 @@ export async function POST(request: Request) {
   // Validation serveur
   if (nom.length < 2 || !emailRe.test(email) || message.length < 10) {
     return NextResponse.json(
-      { error: "Merci de vérifier les champs : nom, e-mail et message." },
+      { error: m.fields },
       { status: 400 }
     );
   }
@@ -85,8 +118,7 @@ export async function POST(request: Request) {
     );
     return NextResponse.json(
       {
-        error:
-          "L'envoi d'e-mails n'est pas configuré sur le serveur. Contactez-nous directement par WhatsApp ou téléphone.",
+        error: m.smtp,
       },
       { status: 500 }
     );
@@ -115,6 +147,7 @@ export async function POST(request: Request) {
         `Téléphone : ${tel || "non renseigné"}`,
         `E-mail : ${email}`,
         `Service : ${service || "non précisé"}`,
+        `Langue du visiteur : ${langOf(request)}`,
         "",
         "Message :",
         message,
@@ -125,8 +158,7 @@ export async function POST(request: Request) {
     console.error("[contact] Échec d'envoi SMTP :", err);
     return NextResponse.json(
       {
-        error:
-          "L'envoi a échoué côté serveur. Réessayez ou contactez-nous par WhatsApp.",
+        error: m.server,
       },
       { status: 502 }
     );

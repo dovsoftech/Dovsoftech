@@ -1,11 +1,19 @@
 import { ImageResponse } from "next/og";
+import { getDictionary } from "@/lib/i18n";
+import { hasLocale, defaultLocale } from "@/lib/i18n/config";
 
-export const alt = "DovSofTech — services informatiques à Yaoundé";
+export const alt = "DovSofTech";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /** Image de partage 1200×630 générée automatiquement (WhatsApp, Facebook, LinkedIn…). */
-export default function OpengraphImage() {
+export default async function OpengraphImage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  const dict = getDictionary(hasLocale(lang) ? lang : defaultLocale);
   return new ImageResponse(
     (
       <div
@@ -29,7 +37,7 @@ export default function OpengraphImage() {
             textTransform: "uppercase",
           }}
         >
-          Yaoundé · Cameroun
+          {dict.site.ogEyebrow}
         </div>
         <div style={{ display: "flex", fontSize: 108, fontWeight: 700, marginTop: 24 }}>
           DovSofTech
@@ -44,7 +52,7 @@ export default function OpengraphImage() {
             lineHeight: 1.3,
           }}
         >
-          Développement web et mobile, réseaux, maintenance et vidéosurveillance
+          {dict.site.ogLine}
         </div>
       </div>
     ),

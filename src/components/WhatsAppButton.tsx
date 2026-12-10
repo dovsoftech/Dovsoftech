@@ -1,12 +1,18 @@
 import { whatsappLink } from "@/lib/site";
 
-export default function WhatsAppButton() {
+export default function WhatsAppButton({
+  label,
+  message,
+}: {
+  label: string;
+  message: string;
+}) {
   return (
     <a
-      href={whatsappLink("Bonjour DovSofTech, j'aimerais un renseignement.")}
+      href={whatsappLink(message)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Discuter sur WhatsApp"
+      aria-label={label}
       className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-card-hover transition-transform duration-200 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
     >
       <svg viewBox="0 0 32 32" className="h-7 w-7" fill="currentColor" aria-hidden="true">

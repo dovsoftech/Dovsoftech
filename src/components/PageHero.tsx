@@ -12,6 +12,7 @@ export default function PageHero({
   title,
   text,
   crumbs,
+  crumbsLabel,
   image = "/images/visuals/city-a.jpg",
   visual,
   children,
@@ -20,6 +21,8 @@ export default function PageHero({
   title: string;
   text?: string;
   crumbs?: Crumb[];
+  /** Libellé accessible du fil d'Ariane (dans la langue de la page). */
+  crumbsLabel?: string;
   image?: string;
   visual?: React.ReactNode;
   children?: React.ReactNode;
@@ -47,7 +50,7 @@ export default function PageHero({
       >
         <div className="max-w-2xl">
           {crumbs && (
-            <nav aria-label="Fil d'Ariane" className="mb-6 text-sm text-white/60">
+            <nav aria-label={crumbsLabel ?? "Breadcrumb"} className="mb-6 text-sm text-white/60">
               {crumbs.map((c, i) => (
                 <span key={c.label}>
                   {i > 0 && <span aria-hidden="true"> / </span>}

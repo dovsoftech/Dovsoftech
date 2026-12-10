@@ -4,67 +4,27 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { revealPanel, smooth } from "@/lib/scenePanels";
+import { localePath, type Locale } from "@/lib/i18n/config";
 import { whatsappLink } from "@/lib/site";
 import type { Keyframe, World } from "./world";
+
+type SceneCta = "devis" | { href: string };
 
 type Scene = {
   key: string;
   side: "left" | "right";
   /** Hauteur de la scène, en écrans. */
   vh: number;
-  label: string;
-  title: string;
-  text: string;
-  cta?: "devis" | { href: string; label: string };
+  cta?: SceneCta;
 };
 
+// Structure des scènes (position, durée, lien). Les textes viennent du dictionnaire.
 const scenes: Scene[] = [
-  {
-    key: "open",
-    side: "left",
-    vh: 1.1,
-    label: "Entreprise informatique · Yaoundé, Cameroun",
-    title:
-      "Développement web et mobile, réseaux et maintenance informatique à Yaoundé",
-    text: "DovSofTech conçoit vos sites et applications, installe et sécurise vos réseaux, et entretient vos équipements. Un interlocuteur unique, du premier échange au suivi.",
-    cta: "devis",
-  },
-  {
-    key: "dev",
-    side: "right",
-    vh: 1,
-    label: "Développement",
-    title: "Des logiciels conçus pour vous",
-    text: "Sites vitrines, boutiques en ligne, applications web et mobiles : chaque écran est pensé pour vos visiteurs et reste rapide, même sur une connexion modeste.",
-    cta: { href: "/services/developpement-web-mobile", label: "Voir le développement" },
-  },
-  {
-    key: "net",
-    side: "left",
-    vh: 1,
-    label: "Réseaux",
-    title: "Vos espaces, reliés et protégés",
-    text: "Câblage structuré, Wi-Fi professionnel, configuration des routeurs et sécurisation des accès pour bureaux, écoles et commerces.",
-    cta: { href: "/services/reseaux", label: "Voir les réseaux" },
-  },
-  {
-    key: "watch",
-    side: "right",
-    vh: 1,
-    label: "Surveillance et maintenance",
-    title: "Garder un œil, intervenir vite",
-    text: "Caméras HD consultables à distance depuis votre téléphone, dépannage et entretien de vos équipements sur place ou en atelier.",
-    cta: { href: "/services/videosurveillance", label: "Voir la vidéosurveillance" },
-  },
-  {
-    key: "local",
-    side: "left",
-    vh: 1,
-    label: "Yaoundé",
-    title: "Une entreprise d'ici, pour ici",
-    text: "Basée à Yaoundé, DovSofTech travaille au plus près de ses clients : particuliers, commerces, écoles et PME. Décrivez-nous votre besoin, le devis est gratuit.",
-    cta: "devis",
-  },
+  { key: "open", side: "left", vh: 1.1, cta: "devis" },
+  { key: "dev", side: "right", vh: 1, cta: { href: "/services/developpement-web-mobile" } },
+  { key: "net", side: "left", vh: 1, cta: { href: "/services/reseaux" } },
+  { key: "watch", side: "right", vh: 1, cta: { href: "/services/videosurveillance" } },
+  { key: "world", side: "left", vh: 1, cta: "devis" },
 ];
 
 /** Écrans de défilement après la dernière scène : le monde se fond dans la page. */
@@ -103,7 +63,17 @@ function sideAt(p: number) {
   return sides[i] + (next - sides[i]) * smooth((f - 0.25) / 0.5);
 }
 
-export default function ImmersiveHero() {
+export type HeroCopy = {
+  aria: string;
+  scroll: string;
+  visual: string;
+  quote: string;
+  whatsapp: string;
+  whatsappMessage: string;
+  scenes: { label: string; title: string; text: string; cta: string }[];
+};
+
+export default function ImmersiveHero({ lang, copy }: { lang: Locale; copy: HeroCopy }) {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fogRef = useRef<HTMLDivElement>(null);
@@ -224,31 +194,31 @@ export default function ImmersiveHero() {
     };
   }, [isStatic]);
 
-  const actions = (cta: Scene["cta"]) => {
+  const actions = (cta: Scene["cta"], ctaLabel: string) => {
     if (!cta) return null;
     if (cta === "devis") {
       return (
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Link href="/contact" className="btn-primary">
-            Demander un devis
+          <Link href={localePath(lang, "/contact")} className="btn-primary">
+            {copy.quote}
           </Link>
           <a
-            href={whatsappLink("Bonjour DovSofTech, j'aimerais un devis.")}
+            href={whatsappLink(copy.whatsappMessage)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 px-6 py-3 font-heading text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <Icon name="whatsapp" className="h-5 w-5" /> WhatsApp
+            <Icon name="whatsapp" className="h-5 w-5" /> {copy.whatsapp}
           </a>
         </div>
       );
     }
     return (
       <Link
-        href={cta.href}
+        href={localePath(lang, cta.href)}
         className="mt-5 inline-flex items-center gap-1 font-heading text-sm font-semibold text-[#4ade9a] transition-all duration-200 hover:gap-2"
       >
-        {cta.label} <Icon name="arrow" className="h-4 w-4" />
+        {ctaLabel} <Icon name="arrow" className="h-4 w-4" />
       </Link>
     );
   };
@@ -257,7 +227,7 @@ export default function ImmersiveHero() {
     <section
       ref={sectionRef}
       data-immersive
-      aria-label="Présentation de DovSofTech"
+      aria-label={copy.aria}
       className={`relative -mt-16 bg-[#0c3350] ${isStatic ? "scene-static" : ""}`}
       style={isStatic ? undefined : { height: `${TOTAL_VH * 100}svh` }}
     >
@@ -284,7 +254,7 @@ export default function ImmersiveHero() {
               className="absolute inset-0 bg-[#071a33] opacity-0"
             />
             <p className="absolute left-4 top-20 rounded border border-white/20 bg-black/20 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-white/70 sm:left-6">
-              Visualisation
+              {copy.visual}
             </p>
             <ol className="absolute right-6 top-1/2 hidden -translate-y-1/2 flex-col gap-3 lg:flex">
               {scenes.map((s, i) => (
@@ -330,7 +300,7 @@ export default function ImmersiveHero() {
                   className={`scene-panel ${i === 0 ? "scene-panel--hero" : ""}`}
                 >
                   <p className="font-heading text-xs font-semibold uppercase tracking-[0.2em] text-[#4ade9a]">
-                    {s.label}
+                    {copy.scenes[i].label}
                   </p>
                   <Heading
                     className={`mt-3 font-heading font-bold leading-tight text-white ${
@@ -339,16 +309,16 @@ export default function ImmersiveHero() {
                         : "text-2xl sm:text-3xl"
                     }`}
                   >
-                    {s.title}
+                    {copy.scenes[i].title}
                   </Heading>
                   <p className="mt-4 text-sm leading-relaxed text-slate-200 sm:text-base">
-                    {s.text}
+                    {copy.scenes[i].text}
                   </p>
-                  {actions(s.cta)}
+                  {actions(s.cta, copy.scenes[i].cta)}
                   {i === 0 && !isStatic && (
                     <p className="mt-6 flex items-center gap-2 text-xs uppercase tracking-widest text-white/60">
                       <span className="inline-block h-6 w-px animate-pulse bg-white/50" />
-                      Faites défiler
+                      {copy.scroll}
                     </p>
                   )}
                 </article>
