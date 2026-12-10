@@ -1,0 +1,14 @@
+Déposez ici de vraies photos pour remplacer les illustrations des services.
+
+Nom de fichier = identifiant du service, en .jpg (paysage, 1600 x 1000 px minimum) :
+
+  developpement-web-mobile.jpg
+  maintenance-depannage.jpg
+  reseaux.jpg
+  videosurveillance.jpg
+  formation.jpg
+  vente-materiel.jpg
+
+Dès qu'un fichier existe, il remplace automatiquement l'illustration (accueil, page Services,
+page de détail). Privilégiez vos propres photos (équipe, installations, chantiers) ; pour une
+image de banque d'images, vérifiez la licence et ajoutez le crédit si elle l'exige.

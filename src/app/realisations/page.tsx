@@ -1,5 +1,5 @@
 import Link from "next/link";
-import SectionTitle from "@/components/SectionTitle";
+import PageHero from "@/components/PageHero";
 import ProjectGrid from "@/components/ProjectGrid";
 import CTASection from "@/components/CTASection";
 import { hasProjects } from "@/lib/data";
@@ -18,20 +18,16 @@ export const metadata = pageMetadata({
 export default function RealisationsPage() {
   return (
     <>
-      <section className="bg-slate-50 py-16 dark:bg-night-dark/60">
-        <div className="container-page">
-          <SectionTitle
-            as={1}
-            eyebrow="Réalisations"
-            title="Nos travaux"
-            text={
-              hasProjects
-                ? "Une sélection de nos interventions et projets. Filtrez par domaine pour explorer."
-                : "Nos premières réalisations seront présentées ici prochainement."
-            }
-          />
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Réalisations"
+        title="Nos travaux"
+        text={
+          hasProjects
+            ? "Une sélection de nos interventions et projets. Filtrez par domaine pour explorer."
+            : "Nos premières réalisations seront présentées ici prochainement."
+        }
+        crumbs={[{ label: "Accueil", href: "/" }, { label: "Réalisations" }]}
+      />
 
       <section className="py-16">
         <div className="container-page">

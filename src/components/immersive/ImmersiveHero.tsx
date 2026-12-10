@@ -281,7 +281,7 @@ export default function ImmersiveHero() {
             <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#071a33]/70 to-transparent" />
             <div
               ref={fogRef}
-              className="absolute inset-0 bg-white opacity-0 dark:bg-night-dark"
+              className="absolute inset-0 bg-[#071a33] opacity-0"
             />
             <p className="absolute left-4 top-20 rounded border border-white/20 bg-black/20 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-white/70 sm:left-6">
               Visualisation

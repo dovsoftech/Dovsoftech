@@ -6,7 +6,7 @@ import { site, whatsappLink } from "@/lib/site";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-night text-slate-300">
+    <footer className="border-t border-white/10 bg-[#040d1c] text-slate-300">
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
