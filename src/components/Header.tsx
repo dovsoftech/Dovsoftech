@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import ThemeToggle from "./ThemeToggle";
 import { hasProjects } from "@/lib/data";
@@ -20,15 +20,39 @@ const links = [
 export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [overHero, setOverHero] = useState(false);
   const reduced = useReducedMotion();
   const dur = reduced ? 0 : 0.25;
+
+  // Au-dessus de l'ouverture immersive, l'en-tête est transparent et clair.
+  useEffect(() => {
+    const check = () => {
+      const hero = document.querySelector("[data-immersive]");
+      if (!hero) return setOverHero(false);
+      const r = hero.getBoundingClientRect();
+      setOverHero(r.top <= 72 && r.bottom > window.innerHeight * 0.35);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, [pathname]);
 
   // « Services » reste actif sur les pages de détail (/services/…).
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/60 bg-white/90 backdrop-blur dark:border-white/10 dark:bg-night/90">
+    <header
+      className={`sticky top-0 z-40 border-b backdrop-blur transition-colors duration-300 ${
+        overHero
+          ? "border-transparent bg-[#071a33]/35 [&_a]:text-white"
+          : "border-slate-200/60 bg-white/90 dark:border-white/10 dark:bg-night/90"
+      }`}
+    >
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
@@ -43,8 +67,8 @@ export default function Header() {
             priority
             className="h-10 w-10 rounded-lg"
           />
-          <span className="font-heading text-lg font-bold tracking-tight text-night dark:text-white">
-            Dov<span className="text-primary dark:text-primary-light">Sof</span>Tech
+          <span className={`font-heading text-lg font-bold tracking-tight ${overHero ? "text-white" : "text-night dark:text-white"}`}>
+            Dov<span className={overHero ? "text-[#4ade9a]" : "text-primary dark:text-primary-light"}>Sof</span>Tech
           </span>
         </Link>
 
